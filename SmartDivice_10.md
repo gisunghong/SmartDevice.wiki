@@ -76,6 +76,68 @@ ESP32, ESP32 확장 실드, 초음파 센서
 ![11](https://github.com/gisunghong/SmartDevice/assets/105280767/748df702-1882-4908-b71a-1534aa14e844)
 ![12](https://github.com/gisunghong/SmartDevice/assets/105280767/dedb08c5-9a97-4f1c-8542-2562c07edf02)
 
-## 결과
+## 분석
+위의 코드에서 몇가지 분석을 해보자.
+1. 
+WiFiClient espClient;
+PubSubClient client(espClient);
+* WiFiClient espClient: WiFi 네트워크 연결을 위한 클라이언트 객체이다.
+* PubSubClient client(espClient): MQTT 통신을 위한 클라이언트 객체이며, espClient 객체를 매개변수로 전달한다. 즉, MQTT 통신은 WiFi 네트워크를 통해 이루어진다.
 
+2.
+void reconnect() {
+  // 연결이 될 때까지 반복
+  while (!client.connected()) {
+    Serial.print("MQTT 연결 시도 중...");
+    // 랜덤 클라이언트 ID 생성
+    String clientId = "ESP32Client-";
+    clientId += String(random(0xffff), HEX);
+    Serial.print("클라이언트 ID: ");
+    Serial.println(clientId);
+    // 연결 시도
+    if (client.connect(clientId.c_str())) {
+      Serial.println("연결됨");
+    } else {
+      Serial.print("실패, rc=");
+      Serial.print(client.state());
+      Serial.println(" 5초 후 다시 시도");
+      // 5초 대기 후 다시 시도
+      delay(5000);
+    }
+  }
+}
 
+* reconnect() 함수는 MQTT 브로커에 연결될 때까지 반복적으로 시도하는 역할을 한다.
+연결 시도 과정은 다음과 같다.
+1. client.connected() 함수를 사용하여 현재 연결 상태를 확인합니다. 연결되어 있지 않으면 반복 루프에 진입한다.
+2. 랜덤 문자열을 사용하여 클라이언트 ID를 생성한다.
+3. client.connect() 함수를 사용하여 생성된 클라이언트 ID로 MQTT 브로커에 연결을 시도한다.
+4. 연결에 성공하면 "연결됨" 메시지를 출력한다.
+5. 연결에 실패하면 에러 코드와 함께 "실패" 메시지를 출력하고 5초 후 다시 시도한다.
+
+3.
+long now = millis();
+if (now - lastMsgTime > 1000) { //1초 간격
+  lastMsgTime = now;
+  // 초음파 센서 값을 읽어옵니다.
+  float sensorValue = readUltrasonicSensor();
+  char sensorString[8];
+  dtostrf(sensorValue, 1, 2, sensorString);
+  client.publish("user1/esp32/ultra", sensorString);
+}
+
+* 이 코드는 1초 간격으로 초음파 센서 데이터를 MQTT 토픽 "user1/esp32/ultra"에 송신합니다.
+* 코드 작동 방식은 다음과 같습니다.
+1. millis() 함수를 사용하여 현재 시간을 밀리초 단위로 가져온다.
+2. now - lastMsgTime > 1000 조건을 사용하여 1초가 지났는지 확인한다. 1초가 지났다면 다음 단계로 진행한다.
+3. lastMsgTime 변수에 현재 시간을 저장합니다. 이 변수는 다음 1초 간격 측정을 위한 기준 시간으로 사용된다.
+4. readUltrasonicSensor() 함수를 사용하여 초음파 센서로부터 거리 값을 읽어온다.
+5. dtostrf() 함수를 사용하여 거리 값을 문자열(sensorString)로 변환한다. 첫 번째 인수는 변환할 값(거리 값), 두 번째 인수는 정수 부분의 자릿수, 세 번째 인수는 소수 부분의 자릿수, 네 번째 인수는 변환 결과를 저장할 문자열 배열이다.
+6. client.publish("user1/esp32/ultra", sensorString) 함수를 사용하여 문자열 형태의 거리 값을 MQTT 토픽 "user1/esp32/ultra"에 송신한다.
+
+# 실험결과
+![KakaoTalk_20240514_234612347](https://github.com/gisunghong/SmartDevice/assets/105280767/38977750-6f7a-4d52-98ab-ba1792e09f0c)
+이 앱으로 실행하였으며 잘 되었다. 결과는 영상을 남겨놓았지만 지금 영상이 저장되어있는 휴대폰이 고장이 나 서비스센터에 들어가있어 현제 올리지는 못하지만 최대한 빠르게 영상을 올려놓겠습니다.
+
+# 느낀점
+초반에 관심이 많이 없었지만 이번에 처음으로 활동을 하면서 흥미를 많이 느낀것 같다. 앞으로도 열심히 해보아야 겠다.
