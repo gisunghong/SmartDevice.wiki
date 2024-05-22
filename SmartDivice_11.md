@@ -65,7 +65,8 @@ Firebase는 Google이 인수한 애플리케이션 개발 플랫폼으로, 모�
 코드
 ![16](https://github.com/gisunghong/SmartDevice/assets/105280767/7760743f-2ab6-4df1-9ead-2a8d8f990819)
 결과
-Uploading KakaoTalk_20240522_160447878.mp4…
+https://github.com/gisunghong/SmartDevice/assets/105280767/37277ae3-b67f-493c-b556-bff9ac361aaf
+
 
 
 
