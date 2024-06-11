@@ -77,4 +77,6 @@ print(tokens)
 ![14](https://github.com/gisunghong/SmartDevice/assets/105280767/905a95cc-3aa0-4016-a60e-50d15517f7b3)
 
 
+# 결과 
+![image](https://github.com/gisunghong/SmartDevice/assets/105280767/77293a55-69ae-4b4e-9f33-472b378e65b6)
 
